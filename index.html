@@ -13,6 +13,10 @@ const sets={a1:[{a:2,b:3},{a:5,b:4},{a:7,b:2},{a:6,b:3},{a:9,b:0}],a2:[{a:3,b:2}
 const examQs=[{a:2,b:5},{a:3,b:4},{a:7,b:1},{a:8,b:0},{a:6,b:2},{a:5,b:5},{a:4,b:4},{a:9,b:3},{a:10,b:6},{a:8,b:7}];let exam={i:0,score:0,answered:false};function startExam(){exam={i:0,score:0,answered:false};$('examStart').classList.add('hidden');$('examResult').classList.add('hidden');$('examBody').classList.remove('hidden');renderExam()}function renderExam(){let q=examQs[exam.i],ans=q.a*q.b;exam.answered=false;$('examCounter').textContent=`السؤال ${ar(exam.i+1)} من ${ar(examQs.length)}`;$('examBar').style.width=`${exam.i/examQs.length*100}%`;$('examQ').textContent=`${ar(q.a)} × ${ar(q.b)} = ؟`;$('examFeedback').textContent='';$('examFeedback').className='feedback';$('examNext').classList.add('hidden');let opts=choices(ans,[ans+q.a,Math.max(0,ans-q.b),ans+3,ans+5].filter(x=>x!==ans)).slice(0,4);if(!opts.includes(ans))opts[0]=ans;$('examOpts').innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.textContent=ar(o);b.onclick=()=>{if(exam.answered)return;exam.answered=true;let yes=o===ans;if(yes)exam.score++;$('examFeedback').className='feedback '+(yes?'good':'bad');$('examFeedback').textContent=yes?'🌟 إجابة صحيحة!':`الإجابة الصحيحة: ${ar(ans)}`;Array.from($('examOpts').children).forEach(x=>x.disabled=true);$('examNext').classList.remove('hidden');$('examNext').textContent=exam.i===examQs.length-1?'اعرضي النتيجة ←':'السؤال التالي ←'};$('examOpts').append(b)})}function nextExam(){exam.i++;if(exam.i<examQs.length){renderExam();return}$('examBody').classList.add('hidden');$('examResult').classList.remove('hidden');let name=$('student').value.trim().replace(/[<>]/g,'').slice(0,40);let percent=exam.score*10;$('examResult').innerHTML=`<div class="certificate"><div class="stars">${percent>=80?'🏅🌟🏅':'⭐🎯⭐'}</div><h2>${percent>=80?'أحسنتِ يا بطلة الضرب!':'أحسنتِ على المحاولة!'}</h2><p>${name?'الطالبة: '+name:'يا بطلة الرياضيات'}</p><div class="equation">${ar(exam.score)} / ${ar(examQs.length)} — ${ar(percent)}٪</div><p>${percent>=80?'أتقنتِ مهارات الضرب!':'راجعي الدرس وجربي مرة أخرى لتحسين نتيجتك.'}</p><button onclick="startExam()">إعادة الاختبار</button> <button onclick="window.print()">🖨️ طباعة النتيجة</button></div>`}
 </script>
 
+<script>
+
+
+
 const phrases = [
   "أحسنتِ يا بطلة!",
   "ممتازة يا مبدعة!",
@@ -29,6 +33,9 @@ function celebrate() {
   if (!('speechSynthesis' in window)) return;
 
   let i;
+
+  
+
   do {
     i = Math.floor(Math.random() * phrases.length);
   } while (i === lastPhrase);
@@ -44,3 +51,24 @@ function celebrate() {
 
   speechSynthesis.speak(voice);
 }
+
+document.addEventListener('click', function(e) {
+  const button = e.target.closest('button');
+  if (!button) return;
+
+  setTimeout(function() {
+    const correct = Array.from(
+      document.querySelectorAll('body *')
+    ).some(el =>
+      el.children.length === 0 &&
+      el.textContent.includes('إجابة صحيحة') &&
+      el.getClientRects().length > 0
+    );
+
+    if (correct) celebrate();
+  }, 150);
+});
+  
+</script>
+</body>
+</html>
